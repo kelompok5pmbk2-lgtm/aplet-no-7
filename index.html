@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoGebra 3D Kalkulator - Volume Akuarium Prisma Segitiga Siku-Siku</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Kustomisasi slider track dan thumb */
+    input[type="range"].gg-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].gg-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-color, #4f46e5);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"].gg-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].gg-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-color, #4f46e5);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    #scene-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      touch-action: none;
+      user-select: none;
+    }
+
+    @media (min-width: 1024px) {
+      #scene-wrapper {
+        height: 520px;
+      }
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Header Atas & Tombol Aksi Cepat -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo ikon GeoGebra 3D style -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="6" cy="7" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="18" cy="6" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="18" r="2.2" fill="currentColor" stroke="none" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 7l12-1M6 7l6 11M18 6l-6 12" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            GeoGebra 3D Kalkulator
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Eksplorasi Volume Akuarium Prisma Segitiga Siku-Siku
+          </p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Cepat di Kanan Atas -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-kamera-awal"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Kamera Awal
+        </button>
+
+        <button
+          id="btn-isi-penuh"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Isi Air Penuh (100%)
+        </button>
+
+        <button
+          id="btn-animasi-air"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+        >
+          <svg id="icon-animasi" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <span id="label-animasi">Animasi Isi Air</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama: Kotak Soal + Panel Kontrol Kiri & Grafik 3D Kanan + Pembahasan -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-5">
+    <!-- Kotak Soal Asli -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+          SOAL AKUARIUM PRISMA SEGITIGA
+        </span>
+        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+          Tanpa Tutup Bagian Atas
+        </span>
+      </div>
+      <p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
+        7. Rani membuat akuarium mini berbentuk prisma segitiga tanpa tutup pada bagian atasnya. Alas akuarium berbentuk segitiga siku-siku dengan panjang sisi siku-siku 9 cm dan 12 cm. Panjang akuarium adalah 20 cm.<br />
+        Jika akuarium diisi hingga penuh, volume air maksimal yang dapat ditampung adalah ....
+      </p>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- PANEL KONTROL KIRI (4 kolom di desktop) -->
+      <aside class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 shadow-xs space-y-4">
+        <!-- Slider Sisi Siku-siku 1 (a) -->
+        <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-a" class="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+              Sisi Siku-siku 1 ( <span class="italic font-serif">a</span> )
+            </label>
+            <span id="badge-a" class="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold tabular-nums">
+              1,0 cm
+            </span>
+          </div>
+          <input
+            id="slider-a"
+            type="range"
+            min="1"
+            max="20"
+            step="0.5"
+            value="1"
+            style="--thumb-color: #f43f5e;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>1 cm (Min)</span>
+            <button
+              id="quick-a-9"
+              type="button"
+              class="text-rose-600 hover:text-rose-800 font-semibold underline decoration-rose-300 underline-offset-2 cursor-pointer"
+            >
+              Geser ke 9 cm
+            </button>
+            <span>20 cm</span>
+          </div>
+        </div>
+
+        <!-- Slider Sisi Siku-siku 2 (b) -->
+        <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-b" class="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              Sisi Siku-siku 2 ( <span class="italic font-serif">b</span> )
+            </label>
+            <span id="badge-b" class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold tabular-nums">
+              1,0 cm
+            </span>
+          </div>
+          <input
+            id="slider-b"
+            type="range"
+            min="1"
+            max="20"
+            step="0.5"
+            value="1"
+            style="--thumb-color: #10b981;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>1 cm (Min)</span>
+            <button
+              id="quick-b-12"
+              type="button"
+              class="text-emerald-600 hover:text-emerald-800 font-semibold underline decoration-emerald-300 underline-offset-2 cursor-pointer"
+            >
+              Geser ke 12 cm
+            </button>
+            <span>20 cm</span>
+          </div>
+        </div>
+
+        <!-- Slider Panjang Akuarium (t_prisma) -->
+        <div class="p-3 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-t" class="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
+              Panjang Akuarium ( <span class="italic font-serif">t<sub>prisma</sub></span> )
+            </label>
+            <span id="badge-t" class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold tabular-nums">
+              1,0 cm
+            </span>
+          </div>
+          <input
+            id="slider-t"
+            type="range"
+            min="1"
+            max="30"
+            step="0.5"
+            value="1"
+            style="--thumb-color: #6366f1;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>1 cm (Min)</span>
+            <button
+              id="quick-t-20"
+              type="button"
+              class="text-indigo-600 hover:text-indigo-800 font-semibold underline decoration-indigo-300 underline-offset-2 cursor-pointer"
+            >
+              Geser ke 20 cm
+            </button>
+            <span>30 cm</span>
+          </div>
+        </div>
+
+        <!-- Slider Isi Air / Volume (%) -->
+        <div class="p-3 rounded-xl border border-sky-200 bg-sky-50/60 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="slider-fill" class="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
+              Isi Air / Volume (%)
+            </label>
+            <span id="badge-fill" class="px-2.5 py-0.5 rounded-md bg-sky-600 text-white text-xs sm:text-sm font-bold tabular-nums">
+              0%
+            </span>
+          </div>
+          <input
+            id="slider-fill"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            style="--thumb-color: #0284c7;"
+            class="gg-slider"
+          />
+          <div class="flex items-center justify-between text-[11px] text-slate-600 font-medium tabular-nums">
+            <span>Kosong (0%)</span>
+            <span id="fill-volume-text" class="text-sky-800 font-bold">0 cm³</span>
+            <span>Penuh (100%)</span>
+          </div>
+        </div>
+
+        <!-- OPSI TAMPILAN GRAFIK 3D -->
+        <div class="pt-2 border-t border-slate-200 space-y-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            OPSI TAMPILAN GRAFIK 3D
+          </h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
+              <input
+                id="opt-grid"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Sumbu &amp; Grid</span>
+            </label>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
+              <input
+                id="opt-labels"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Label Ukuran</span>
+            </label>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
+              <input
+                id="opt-right-angle"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Sudut Siku-siku</span>
+            </label>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
+              <input
+                id="opt-hypotenuse"
+                type="checkbox"
+                checked
+                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+              />
+              <span>Sisi Miring (c)</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- TAMPILAN GRAFIK 3D INTERAKTIF (8 kolom di desktop) -->
+      <section class="lg:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+        <div id="scene-wrapper">
+          <!-- Floating Header Kiri Atas Kanvas -->
+          <div class="absolute top-3 left-3 z-10 pointer-events-none bg-white/90 backdrop-blur-xs border border-slate-200/90 rounded-lg px-3 py-2 shadow-2xs">
+            <div class="text-xs sm:text-sm font-bold text-slate-800">Tampilan Grafik 3D</div>
+            <div class="text-[11px] text-slate-500">Seret untuk memutar • Gulir untuk zoom</div>
+          </div>
+
+          <!-- Tombol Preset Sudut Pandang Kanan Atas Kanvas -->
+          <div class="absolute top-3 right-3 z-10 flex items-center bg-white/95 backdrop-blur-xs border border-slate-200 rounded-lg p-1 shadow-2xs gap-1">
+            <button
+              id="view-front"
+              type="button"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Depan (Alas)
+            </button>
+            <button
+              id="view-side"
+              type="button"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Samping
+            </button>
+            <button
+              id="view-top"
+              type="button"
+              class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              Atas
+            </button>
+          </div>
+
+          <canvas id="scene-canvas"></canvas>
+        </div>
+
+        <!-- Bar informasi keterbukaan bagian atas & Pythagoras -->
+        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span class="font-medium text-slate-700">
+            Bagian atas akuarium terbuka (tanpa tutup atas) — tidak mengurangi kapasitas volume air.
+          </span>
+          <span id="pythagoras-bar" class="font-semibold text-orange-700 tabular-nums">
+            Sisi miring c = √(1² + 1²) = 1,41 cm
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- PEMBAHASAN & PERHITUNGAN LANGKAH-DEMI-LANGKAH -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-xs space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm">
+            Σ
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            Pembahasan &amp; Perhitungan Langkah-demi-Langkah
+          </h2>
+        </div>
+
+        <button
+          id="btn-geser-soal"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          <span>Geser Slider ke Ukuran Soal (a = 9 cm, b = 12 cm, t = 20 cm)</span>
+        </button>
+      </div>
+
+      <!-- 3 Kartu Langkah -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- LANGKAH 1 -->
+        <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-700">
+            LANGKAH 1: LUAS ALAS SEGITIGA
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600 font-medium">
+            Rumus: L<sub>alas</sub> = ½ × a × b
+          </div>
+          <div id="calc-step-1" class="text-sm sm:text-base font-bold text-slate-900 tabular-nums">
+            L<sub>alas</sub> = ½ × 1 × 1 = <span class="text-rose-700">0,5 cm²</span>
+          </div>
+          <div id="calc-hyp-note" class="text-xs text-slate-500 tabular-nums">
+            Sisi miring (c) = √(1² + 1²) = 1,41 cm
+          </div>
+        </div>
+
+        <!-- LANGKAH 2 -->
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+            LANGKAH 2: VOLUME AKUARIUM (PRISMA)
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600 font-medium">
+            Rumus: V = L<sub>alas</sub> × t<sub>prisma</sub>
+          </div>
+          <div id="calc-step-2" class="text-sm sm:text-base font-bold text-slate-900 tabular-nums">
+            V = 0,5 × 1 = <span class="text-indigo-700">0,5 cm³</span>
+          </div>
+          <div id="calc-liter-note" class="text-xs text-slate-500 tabular-nums">
+            Kapasitas penuh: 0,5 ml (0,0005 liter)
+          </div>
+        </div>
+
+        <!-- KESIMPULAN JAWABAN -->
+        <div class="rounded-xl border border-emerald-300 bg-emerald-50/60 p-4 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+            KESIMPULAN JAWABAN
+          </div>
+          <div id="calc-conclusion-full" class="text-sm sm:text-base font-extrabold text-slate-900 tabular-nums">
+            Volume Air Maksimal = 0,5 cm³
+          </div>
+          <div id="calc-conclusion-fill" class="text-xs sm:text-sm font-bold text-sky-800 bg-white/80 border border-sky-200 rounded-lg px-2.5 py-1.5 tabular-nums">
+            Isi Air (0%): 0 cm³ (0 ml)
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            Catatan: Ketiadaan tutup bagian atas tidak memengaruhi volume air maksimal di dalam akuarium.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Memformat angka dengan standar desimal Indonesia (koma).
+     * @param {number} val
+     * @param {number} decimals
+     * @returns {string}
+     */
+    function fmtID(val, decimals = 1) {
+      return Number(val).toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    /**
+     * Memformat angka secara cerdas (bilangan bulat tanpa koma, atau maksimal 2 desimal).
+     * @param {number} val
+     * @returns {string}
+     */
+    function fmtSmart(val) {
+      const rounded = Math.round(val * 100) / 100;
+      if (Math.abs(rounded - Math.round(rounded)) < 1e-9) {
+        return Math.round(rounded).toLocaleString('id-ID');
+      }
+      const oneDec = Math.round(rounded * 10) / 10;
+      if (Math.abs(rounded - oneDec) < 1e-9) {
+        return fmtID(oneDec, 1);
+      }
+      return fmtID(rounded, 2);
+    }
+
+    // Referensi elemen kontrol dan tampilan
+    const sliderA = document.getElementById('slider-a');
+    const sliderB = document.getElementById('slider-b');
+    const sliderT = document.getElementById('slider-t');
+    const sliderFill = document.getElementById('slider-fill');
+
+    const badgeA = document.getElementById('badge-a');
+    const badgeB = document.getElementById('badge-b');
+    const badgeT = document.getElementById('badge-t');
+    const badgeFill = document.getElementById('badge-fill');
+    const fillVolumeText = document.getElementById('fill-volume-text');
+    const pythagorasBar = document.getElementById('pythagoras-bar');
+
+    const optGrid = document.getElementById('opt-grid');
+    const optLabels = document.getElementById('opt-labels');
+    const optRightAngle = document.getElementById('opt-right-angle');
+    const optHypotenuse = document.getElementById('opt-hypotenuse');
+
+    const calcStep1 = document.getElementById('calc-step-1');
+    const calcHypNote = document.getElementById('calc-hyp-note');
+    const calcStep2 = document.getElementById('calc-step-2');
+    const calcLiterNote = document.getElementById('calc-liter-note');
+    const calcConclusionFull = document.getElementById('calc-conclusion-full');
+    const calcConclusionFill = document.getElementById('calc-conclusion-fill');
+
+    const btnKameraAwal = document.getElementById('btn-kamera-awal');
+    const btnIsiPenuh = document.getElementById('btn-isi-penuh');
+    const btnAnimasiAir = document.getElementById('btn-animasi-air');
+    const labelAnimasi = document.getElementById('label-animasi');
+    const iconAnimasi = document.getElementById('icon-animasi');
+    const btnGeserSoal = document.getElementById('btn-geser-soal');
+
+    const viewFrontBtn = document.getElementById('view-front');
+    const viewSideBtn = document.getElementById('view-side');
+    const viewTopBtn = document.getElementById('view-top');
+
+    // State kamera 3D & animasi pengisian air
+    const DEFAULT_CAM = {
+      yaw: 0.65,
+      pitch: 0.42,
+      zoom: 1.0
+    };
+
+    let camYaw = DEFAULT_CAM.yaw;
+    let camPitch = DEFAULT_CAM.pitch;
+    let camZoom = DEFAULT_CAM.zoom;
+
+    let isAnimatingFill = false;
+    let animFrameId = null;
+
+    // Referensi kanvas & interaksi seret/zoom
+    const wrapper = document.getElementById('scene-wrapper');
+    const canvas = document.getElementById('scene-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let lastPinchDist = null;
+
+    /**
+     * Mengambil parameter saat ini dari slider dan menghitung volume akuarium.
+     */
+    function getParams() {
+      const a = parseFloat(sliderA.value);
+      const b = parseFloat(sliderB.value);
+      const t = parseFloat(sliderT.value);
+      const fillPct = parseFloat(sliderFill.value);
+      const c = Math.sqrt(a * a + b * b);
+      const luasAlas = 0.5 * a * b;
+      const volumePenuh = luasAlas * t; // dalam cm³ (1 cm³ = 1 ml)
+      const volumeTerisi = volumePenuh * (fillPct / 100);
+      return { a, b, t, c, fillPct, luasAlas, volumePenuh, volumeTerisi };
+    }
+
+    /**
+     * Memperbarui badge slider, catatan satuan, dan langkah pembahasan.
+     */
+    function updateCalculations() {
+      const { a, b, t, c, fillPct, luasAlas, volumePenuh, volumeTerisi } = getParams();
+
+      badgeA.textContent = `${fmtID(a, 1)} cm`;
+      badgeB.textContent = `${fmtID(b, 1)} cm`;
+      badgeT.textContent = `${fmtID(t, 1)} cm`;
+      badgeFill.textContent = `${fmtSmart(fillPct)}%`;
+      fillVolumeText.textContent = `${fmtSmart(volumeTerisi)} cm³`;
+
+      const cStr = fmtID(c, 2);
+      pythagorasBar.textContent = `Sisi miring c = √(${fmtSmart(a)}² + ${fmtSmart(b)}²) = ${cStr} cm`;
+
+      calcStep1.innerHTML = `L<sub>alas</sub> = ½ × ${fmtSmart(a)} × ${fmtSmart(b)} = <span class="text-rose-700">${fmtSmart(luasAlas)} cm²</span>`;
+      calcHypNote.textContent = `Sisi miring (c) = √(${fmtSmart(a)}² + ${fmtSmart(b)}²) = ${cStr} cm`;
+
+      calcStep2.innerHTML = `V = ${fmtSmart(luasAlas)} × ${fmtSmart(t)} = <span class="text-indigo-700">${fmtSmart(volumePenuh)} cm³</span>`;
+      calcLiterNote.textContent = `Kapasitas penuh: ${fmtSmart(volumePenuh)} ml (${fmtSmart(volumePenuh / 1000)} liter)`;
+
+      calcConclusionFull.textContent = `Volume Air Maksimal = ${fmtSmart(volumePenuh)} cm³`;
+      calcConclusionFill.textContent = `Isi Air (${fmtSmart(fillPct)}%): ${fmtSmart(volumeTerisi)} cm³ (${fmtSmart(volumeTerisi)} ml)`;
+
+      draw3DScene();
+    }
+
+    /**
+     * Menyesuaikan ukuran resolusi kanvas sesuai DPR dan ukuran kontainer.
+     */
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+      if (width <= 0 || height <= 0) return;
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw3DScene();
+    }
+
+    /**
+     * Mengubah koordinat dunia 3D (x, y, z) ke koordinat layar 2D (x, y).
+     */
+    function projectPoint(x, y, z, centerX, centerY, scale) {
+      const cosY = Math.cos(camYaw);
+      const sinY = Math.sin(camYaw);
+      const rx = x * cosY - z * sinY;
+      const rz = x * sinY + z * cosY;
+
+      const cosP = Math.cos(camPitch);
+      const sinP = Math.sin(camPitch);
+      const ry = y * cosP - rz * sinP;
+      const depth = y * sinP + rz * cosP;
+
+      const perspective = 1 / (1 - depth * 0.015);
+      const sx = centerX + rx * scale * camZoom * perspective;
+      const sy = centerY - ry * scale * camZoom * perspective;
+
+      return { x: sx, y: sy, depth };
+    }
+
+    /**
+     * Menggambar label pil (pill badge) yang rapi di atas kanvas.
+     */
+    function drawLabelPill(text, x, y, bgColor, textColor, borderColor = 'rgba(15,23,42,0.15)') {
+      ctx.save();
+      ctx.font = 'bold 11.5px Inter, sans-serif';
+      const padX = 7;
+      const height = 21;
+      const textWidth = ctx.measureText(text).width;
+      const boxW = textWidth + padX * 2;
+      const boxX = x - boxW / 2;
+      const boxY = y - height / 2;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, height, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    /**
+     * Menggambar adegan 3D akuarium prisma segitiga siku-siku terbuka di bagian atas.
+     *
+     * Penampang segitiga siku-siku pada bidang XY:
+     * - Sudut siku-siku di (ox, oy)
+     * - Sisi siku-siku 1 (a) mendatar ke kanan: dari (ox, oy) ke (ox + a, oy)
+     * - Sisi siku-siku 2 (b) tegak ke atas: dari (ox, oy) ke (ox, oy + b)
+     * - Sisi miring (c) menghubungkan (ox + a, oy) ke (ox, oy + b)
+     * - Panjang akuarium (t) membentang sepanjang sumbu Z dari zBack ke zFront
+     * - Bagian atas (atap miring yang menghubungkan sisi miring depan dan belakang)
+     *   dibuka / dikosongkan agar terlihat jelas sebagai akuarium tanpa tutup atas.
+     */
+    function draw3DScene() {
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+      if (!width || !height) return;
+
+      const { a, b, t, c, fillPct } = getParams();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      const centerX = width * 0.52;
+      const centerY = height * 0.58;
+
+      const maxSpan = Math.max(a, b, t * 0.85, 10);
+      const baseScale = (Math.min(width, height) * 0.44) / maxSpan;
+
+      const ox = -a / 2;
+      const oy = 0;
+      const oz = -t / 2;
+
+      // 1. Sumbu & Grid
+      if (optGrid.checked) {
+        const gridExtent = 16;
+        const step = 2;
+
+        ctx.lineWidth = 1;
+        for (let i = -gridExtent; i <= gridExtent; i += step) {
+          const p1 = projectPoint(i, 0, -gridExtent, centerX, centerY, baseScale);
+          const p2 = projectPoint(i, 0, gridExtent, centerX, centerY, baseScale);
+          ctx.strokeStyle = i === 0 ? 'rgba(148,163,184,0.65)' : 'rgba(203,213,225,0.48)';
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          const q1 = projectPoint(-gridExtent, 0, i, centerX, centerY, baseScale);
+          const q2 = projectPoint(gridExtent, 0, i, centerX, centerY, baseScale);
+          ctx.strokeStyle = i === 0 ? 'rgba(148,163,184,0.65)' : 'rgba(203,213,225,0.48)';
+          ctx.beginPath();
+          ctx.moveTo(q1.x, q1.y);
+          ctx.lineTo(q2.x, q2.y);
+          ctx.stroke();
+        }
+
+        // Sumbu X (Merah), Sumbu Y (Hijau), Sumbu Z (Biru)
+        const axisLen = 17.5;
+        const axes = [
+          { from: [-axisLen, 0, 0], to: [axisLen, 0, 0], color: '#dc2626' },
+          { from: [0, -3, 0], to: [0, axisLen * 0.85, 0], color: '#16a34a' },
+          { from: [0, 0, -axisLen], to: [0, 0, axisLen], color: '#2563eb' }
+        ];
+
+        axes.forEach((ax) => {
+          const start = projectPoint(ax.from[0], ax.from[1], ax.from[2], centerX, centerY, baseScale);
+          const end = projectPoint(ax.to[0], ax.to[1], ax.to[2], centerX, centerY, baseScale);
+          ctx.save();
+          ctx.strokeStyle = ax.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(start.x, start.y);
+          ctx.lineTo(end.x, end.y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      const zFront = oz + t;
+      const zBack = oz;
+
+      const v = {
+        fRight: [ox + a, oy, zFront],
+        fCorner: [ox, oy, zFront],
+        fTop: [ox, oy + b, zFront],
+        bRight: [ox + a, oy, zBack],
+        bCorner: [ox, oy, zBack],
+        bTop: [ox, oy + b, zBack]
+      };
+
+      const p = {};
+      Object.keys(v).forEach((k) => {
+        p[k] = projectPoint(v[k][0], v[k][1], v[k][2], centerX, centerY, baseScale);
+      });
+
+      // 2. Volume Isian Air di dalam Akuarium
+      if (fillPct > 0) {
+        const frac = Math.min(1, Math.max(0, fillPct / 100));
+        const fillHeight = b * frac;
+        const yTopFill = oy + fillHeight;
+        const xRightAtFill = ox + a * (1 - frac);
+
+        const fv1 = projectPoint(ox, oy, zFront, centerX, centerY, baseScale);
+        const fv2 = projectPoint(ox + a, oy, zFront, centerX, centerY, baseScale);
+        const fv3 = projectPoint(xRightAtFill, yTopFill, zFront, centerX, centerY, baseScale);
+        const fv4 = projectPoint(ox, yTopFill, zFront, centerX, centerY, baseScale);
+
+        const bv1 = projectPoint(ox, oy, zBack, centerX, centerY, baseScale);
+        const bv2 = projectPoint(ox + a, oy, zBack, centerX, centerY, baseScale);
+        const bv3 = projectPoint(xRightAtFill, yTopFill, zBack, centerX, centerY, baseScale);
+        const bv4 = projectPoint(ox, yTopFill, zBack, centerX, centerY, baseScale);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.36)';
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.68)';
+        ctx.lineWidth = 1.2;
+
+        // Penampang air depan
+        ctx.beginPath();
+        ctx.moveTo(fv1.x, fv1.y);
+        ctx.lineTo(fv2.x, fv2.y);
+        ctx.lineTo(fv3.x, fv3.y);
+        ctx.lineTo(fv4.x, fv4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Penampang air belakang
+        ctx.beginPath();
+        ctx.moveTo(bv1.x, bv1.y);
+        ctx.lineTo(bv2.x, bv2.y);
+        ctx.lineTo(bv3.x, bv3.y);
+        ctx.lineTo(bv4.x, bv4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Permukaan atas air (terbuka ke udara)
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.48)';
+        ctx.beginPath();
+        ctx.moveTo(fv4.x, fv4.y);
+        ctx.lineTo(fv3.x, fv3.y);
+        ctx.lineTo(bv3.x, bv3.y);
+        ctx.lineTo(bv4.x, bv4.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Sisi miring air
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(fv2.x, fv2.y);
+        ctx.lineTo(fv3.x, fv3.y);
+        ctx.lineTo(bv3.x, bv3.y);
+        ctx.lineTo(bv2.x, bv2.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Dinding Kaca Akuarium Transparan (tanpa tutup atas/atap miring)
+      ctx.save();
+      // Alas segitiga depan
+      ctx.fillStyle = 'rgba(99, 102, 241, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(p.fCorner.x, p.fCorner.y);
+      ctx.lineTo(p.fRight.x, p.fRight.y);
+      ctx.lineTo(p.fTop.x, p.fTop.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Alas segitiga belakang
+      ctx.fillStyle = 'rgba(129, 140, 248, 0.10)';
+      ctx.beginPath();
+      ctx.moveTo(p.bCorner.x, p.bCorner.y);
+      ctx.lineTo(p.bRight.x, p.bRight.y);
+      ctx.lineTo(p.bTop.x, p.bTop.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dinding tegak kiri (sisi b x t)
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(p.fCorner.x, p.fCorner.y);
+      ctx.lineTo(p.fTop.x, p.fTop.y);
+      ctx.lineTo(p.bTop.x, p.bTop.y);
+      ctx.lineTo(p.bCorner.x, p.bCorner.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lantai dasar akuarium (sisi a x t)
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.10)';
+      ctx.beginPath();
+      ctx.moveTo(p.fCorner.x, p.fCorner.y);
+      ctx.lineTo(p.fRight.x, p.fRight.y);
+      ctx.lineTo(p.bRight.x, p.bRight.y);
+      ctx.lineTo(p.bCorner.x, p.bCorner.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 4. Rusuk / Kerangka Akuarium
+      function drawSegment(pt1, pt2, color, widthPx = 2, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = widthPx;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pt1.x, pt1.y);
+        ctx.lineTo(pt2.x, pt2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rusuk bagian belakang (putus-putus halus)
+      drawSegment(p.bCorner, p.bRight, 'rgba(71,85,105,0.55)', 1.5, true);
+      drawSegment(p.bCorner, p.bTop, 'rgba(71,85,105,0.55)', 1.5, true);
+      drawSegment(p.bRight, p.bTop, 'rgba(71,85,105,0.55)', 1.5, true);
+
+      // Rusuk memanjang sepanjang akuarium (t_prisma)
+      drawSegment(p.fCorner, p.bCorner, 'rgba(71,85,105,0.65)', 1.6, true);
+      drawSegment(p.fTop, p.bTop, '#4f46e5', 2.2, false);
+      drawSegment(p.fRight, p.bRight, '#2563eb', 3, false);
+
+      // Rusuk alas depan: sisi siku-siku 1 (a) merah, sisi siku-siku 2 (b) hijau
+      drawSegment(p.fCorner, p.fRight, '#e11d48', 3.2, false);
+      drawSegment(p.fCorner, p.fTop, '#059669', 3.2, false);
+
+      // Sisi miring (c)
+      if (optHypotenuse.checked) {
+        drawSegment(p.fRight, p.fTop, '#ea580c', 3.2, false);
+      } else {
+        drawSegment(p.fRight, p.fTop, 'rgba(100,116,139,0.65)', 1.8, false);
+      }
+
+      // Penanda garis putus-putus halus di tepi atas terbuka (menggambarkan bukaan tanpa tutup)
+      drawSegment(p.fTop, p.bRight, 'rgba(14, 165, 233, 0.45)', 1.3, true);
+
+      // 5. Simbol Sudut Siku-siku (90°)
+      if (optRightAngle.checked) {
+        const sLen = Math.min(a, b) * 0.16;
+        const r1 = projectPoint(ox + sLen, oy, zFront, centerX, centerY, baseScale);
+        const r2 = projectPoint(ox + sLen, oy + sLen, zFront, centerX, centerY, baseScale);
+        const r3 = projectPoint(ox, oy + sLen, zFront, centerX, centerY, baseScale);
+
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.lineTo(r3.x, r3.y);
+        ctx.stroke();
+        ctx.restore();
+
+        if (optLabels.checked) {
+          const rLabel = projectPoint(ox + sLen * 0.75, oy + sLen * 0.75, zFront, centerX, centerY, baseScale);
+          drawLabelPill('90°', rLabel.x + 14, rLabel.y - 10, '#ffffff', '#0f172a', '#94a3b8');
+        }
+      }
+
+      // 6. Titik Sudut (Vertices)
+      Object.values(p).forEach((pt) => {
+        ctx.save();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 7. Label Ukuran Dinamis di Ruang 3D
+      if (optLabels.checked) {
+        const midA = projectPoint(ox + a * 0.5, oy, zFront, centerX, centerY, baseScale);
+        drawLabelPill(`a = ${fmtSmart(a)} cm`, midA.x, midA.y + 18, '#fff1f2', '#be123c', '#fda4af');
+
+        const midB = projectPoint(ox, oy + b * 0.5, zFront, centerX, centerY, baseScale);
+        drawLabelPill(`b = ${fmtSmart(b)} cm`, midB.x - 38, midB.y, '#ecfdf5', '#047857', '#6ee7b7');
+
+        if (optHypotenuse.checked) {
+          const midC = projectPoint(ox + a * 0.5, oy + b * 0.5, zFront, centerX, centerY, baseScale);
+          drawLabelPill(`c = ${fmtID(c, 2)} cm`, midC.x + 30, midC.y - 12, '#fff7ed', '#c2410c', '#fdba74');
+        }
+
+        const midT = projectPoint(ox + a, oy, oz + t * 0.5, centerX, centerY, baseScale);
+        drawLabelPill(`Panjang = ${fmtSmart(t)} cm`, midT.x + 36, midT.y + 14, '#eff6ff', '#1d4ed8', '#93c5fd');
+      }
+    }
+
+    /**
+     * Menghentikan animasi pengisian air jika sedang berjalan.
+     */
+    function stopAirAnimation() {
+      isAnimatingFill = false;
+      if (animFrameId !== null) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      labelAnimasi.textContent = 'Animasi Isi Air';
+      iconAnimasi.innerHTML = '<path d="M8 5v14l11-7z" />';
+    }
+
+    /**
+     * Menjalankan atau menjeda animasi pengisian air dari 0% ke 100%.
+     */
+    function toggleAirAnimation() {
+      if (isAnimatingFill) {
+        stopAirAnimation();
+        return;
+      }
+
+      isAnimatingFill = true;
+      labelAnimasi.textContent = 'Jeda Animasi';
+      iconAnimasi.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z" />';
+
+      if (parseFloat(sliderFill.value) >= 100) {
+        sliderFill.value = '0';
+        updateCalculations();
+      }
+
+      let lastTime = performance.now();
+      function step(now) {
+        if (!isAnimatingFill) return;
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+
+        let nextVal = parseFloat(sliderFill.value) + dt * 32;
+        if (nextVal >= 100) {
+          nextVal = 100;
+          sliderFill.value = String(nextVal);
+          updateCalculations();
+          stopAirAnimation();
+          return;
+        }
+
+        sliderFill.value = String(nextVal);
+        updateCalculations();
+        animFrameId = requestAnimationFrame(step);
+      }
+
+      animFrameId = requestAnimationFrame(step);
+    }
+
+    // Event listener slider
+    [sliderA, sliderB, sliderT].forEach((el) => {
+      el.addEventListener('input', updateCalculations);
+    });
+
+    sliderFill.addEventListener('input', () => {
+      stopAirAnimation();
+      updateCalculations();
+    });
+
+    // Event listener checkbox opsi tampilan 3D
+    [optGrid, optLabels, optRightAngle, optHypotenuse].forEach((chk) => {
+      chk.addEventListener('change', draw3DScene);
+    });
+
+    // Tombol pintasan nilai soal pada masing-masing slider
+    document.getElementById('quick-a-9').addEventListener('click', () => {
+      sliderA.value = '9';
+      updateCalculations();
+    });
+
+    document.getElementById('quick-b-12').addEventListener('click', () => {
+      sliderB.value = '12';
+      updateCalculations();
+    });
+
+    document.getElementById('quick-t-20').addEventListener('click', () => {
+      sliderT.value = '20';
+      updateCalculations();
+    });
+
+    // Tombol aksi cepat header
+    btnKameraAwal.addEventListener('click', () => {
+      camYaw = DEFAULT_CAM.yaw;
+      camPitch = DEFAULT_CAM.pitch;
+      camZoom = DEFAULT_CAM.zoom;
+      draw3DScene();
+    });
+
+    btnIsiPenuh.addEventListener('click', () => {
+      stopAirAnimation();
+      sliderFill.value = '100';
+      updateCalculations();
+    });
+
+    btnAnimasiAir.addEventListener('click', toggleAirAnimation);
+
+    // Tombol geser ke ukuran soal lengkap (a=9, b=12, t=20)
+    btnGeserSoal.addEventListener('click', () => {
+      sliderA.value = '9';
+      sliderB.value = '12';
+      sliderT.value = '20';
+      updateCalculations();
+    });
+
+    // Preset sudut pandang cepat di kanan atas kanvas
+    viewFrontBtn.addEventListener('click', () => {
+      camYaw = 0;
+      camPitch = 0.14;
+      draw3DScene();
+    });
+
+    viewSideBtn.addEventListener('click', () => {
+      camYaw = Math.PI / 2;
+      camPitch = 0.18;
+      draw3DScene();
+    });
+
+    viewTopBtn.addEventListener('click', () => {
+      camYaw = 0.01;
+      camPitch = Math.PI / 2 - 0.08;
+      draw3DScene();
+    });
+
+    // Interaksi mouse & sentuh untuk rotasi dan zoom
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      camYaw += dx * 0.008;
+      camPitch = Math.max(-0.35, Math.min(Math.PI / 2 - 0.04, camPitch + dy * 0.008));
+      draw3DScene();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        camZoom = Math.max(0.45, Math.min(2.6, camZoom * factor));
+        draw3DScene();
+      },
+      { passive: false }
+    );
+
+    canvas.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          lastPinchDist = null;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lastPinchDist = Math.hypot(dx, dy);
+        }
+      },
+      { passive: true }
+    );
+
+    canvas.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+
+          camYaw += dx * 0.009;
+          camPitch = Math.max(-0.35, Math.min(Math.PI / 2 - 0.04, camPitch + dy * 0.009));
+          draw3DScene();
+        } else if (e.touches.length === 2 && lastPinchDist !== null) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (lastPinchDist > 0) {
+            camZoom = Math.max(0.45, Math.min(2.6, camZoom * (dist / lastPinchDist)));
+            draw3DScene();
+          }
+          lastPinchDist = dist;
+        }
+      },
+      { passive: true }
+    );
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+      lastPinchDist = null;
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Inisialisasi awal
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateCalculations();
+    });
+  </script>
+</body>
+</html>
